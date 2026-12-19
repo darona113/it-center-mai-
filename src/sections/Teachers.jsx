@@ -3,10 +3,10 @@ import { Arrow, media } from '../ui'
 const teachers = [
   ['Сергей Крылов', 'Директор Института № 8', 'krylov.webp', 'https://institutes.mai.ru/computing/contacts/?index=2&layout=table'],
   ['Мария Булакина', 'Лидерство и командообразование', 'bulakina.webp', 'https://institutes.mai.ru/computing/it-education/'],
-  ['Александр Романенков', 'Дискретная математика · кафедра 806', 'romanenkov.webp', 'https://institutes.mai.ru/computing/it-education/'],
-  ['Павел Ухов', 'Машинное обучение и беспилотные системы', 'ukhov.webp', 'https://institutes.mai.ru/computing/it-education/'],
+  ['Александр Романенков', 'Дискретная математика', 'romanenkov.webp', 'https://institutes.mai.ru/computing/it-education/'],
+  ['Пётр Ухов', 'Машинное обучение и беспилотные системы', 'ukhov.webp', 'https://institutes.mai.ru/computing/it-education/'],
   ['Дмитрий Сошников', 'Глубокое обучение и искусственный интеллект', 'soshnikov.webp', 'https://institutes.mai.ru/computing/it-education/'],
-  ['А. Полей-Добронравова', 'Программирование на Python', 'polei-dobronravova.webp', 'https://institutes.mai.ru/computing/it-education/']
+  ['Амелия Полей-Добронравова', 'Программирование на Python', 'polei-dobronravova.webp', 'https://institutes.mai.ru/computing/it-education/']
 ]
 
 export default function Teachers() {

@@ -7,7 +7,7 @@ const officialMap = 'https://files.mai.ru/en/life/campus/scheme.gif'
 const buildingRoute = 'https://yandex.ru/maps/?rtext=~55.810254,37.498375&rtt=pd'
 
 const destinations = [
-  { key: 'floor', tab: 'IT-этаж', building: 'guk-a', location: '4-й этаж · зоны А и Б', directions: 'В ГУКе найди указатели зоны А и поднимись на четвёртый этаж. IT-пространство занимает часть зон А и Б. Для события проверь номер аудитории в анонсе.' },
+  { key: 'floor', tab: 'IT-этаж', building: 'guk-a', location: '4-й этаж · зоны А и Б', directions: 'В ГУКе найди указатели зоны А и поднимись на четвёртый этаж. IT-пространство занимает часть зон А и Б.' },
   { key: 'office', tab: 'Деканат', building: 'guk-a', location: 'Кабинет 607 · зона А', directions: 'В зоне А поднимись на шестой этаж и найди кабинет 607. Здесь находится дирекция Института № 8.', href: '#contacts', linkText: 'Контакты дирекции' },
   { key: 'applicant', tab: 'Абитуриентам', building: 'guk-b', location: 'Кабинет 321 · зона Б', directions: 'В зоне Б поднимись на третий этаж. Кабинет 321 — контакт института по работе с абитуриентами. Общая приёмная комиссия МАИ тоже на третьем этаже ГУКа.', href: 'https://priem.mai.ru/contacts/', linkText: 'График приёмной комиссии' }
 ]
@@ -103,8 +103,8 @@ export default function Campus() {
           </div>
           <div className="visit-note">
             <strong>Если ты впервые в МАИ</strong>
-            <p>Возьми паспорт и уточни проходную и условия входа у организаторов визита. Для очных консультаций МАИ указывал КПП № 3.</p>
-            <a className="text-link" href="https://priem.mai.ru/news/item.php?id=188095" target="_blank" rel="noreferrer">Памятка приёмной комиссии <Arrow external /></a>
+            <p>Возьми паспорт и уточни проходную и условия входа у организаторов визита.</p>
+            <a className="text-link" href="https://priem.mai.ru/contacts/" target="_blank" rel="noreferrer">Контакты приёмной комиссии <Arrow external /></a>
           </div>
         </div>
       </div>

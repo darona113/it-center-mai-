@@ -10,7 +10,7 @@ const services = [
 const contacts = [
   ['Дирекция института', 'ГУК, зона А, каб. 607', 'krylov@mai.ru', '+7 499 158-09-06', '+74991580906'],
   ['Первый курс', 'Ольга Селиванова · пн–пт, 12:00–15:00', 'selivanovaos@mai.ru'],
-  ['2–4-й курсы и СВО', 'Наталья Кучева · пн–пт, 12:00–15:00', 'kuchevana@mai.ru'],
+  ['Вопросы по учёбе на старших курсах', 'Анна Лунева · связь через дирекцию'],
   ['Абитуриентам', 'Светлана Лунёва · ГУК, зона Б, каб. 321', 'lunevasy@mai.ru', '+7 499 158-48-11', '+74991584811']
 ]
 
@@ -47,10 +47,10 @@ export default function StudentGuide() {
           <p>За справкой или по вопросам учёбы начни со своего начальника курса. Для очного визита уточни кабинет по почте.</p>
           <dl>
             {contacts.map(([name, location, email, phone, tel]) => (
-              <div className="contact-row" key={email}>
+              <div className="contact-row" key={name}>
                 <dt>{name}</dt>
                 <dd>{location}</dd>
-                <dd className="contact-links"><a href={'mailto:' + email}>{email}</a>{phone && <a href={'tel:' + tel}>{phone}</a>}</dd>
+                {email && <dd className="contact-links"><a href={'mailto:' + email}>{email}</a>{phone && <a href={'tel:' + tel}>{phone}</a>}</dd>}
               </div>
             ))}
           </dl>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import Hero from './sections/Hero'
 import Admission from './sections/Admission'
+import Directions from './sections/Directions'
+import Projects from './sections/Projects'
 import Gallery from './sections/Gallery'
 import Campus from './sections/Campus'
 import StudentGuide from './sections/StudentGuide'
@@ -10,10 +12,12 @@ import { Arrow, Icon, InstituteMark } from './ui'
 
 const navigation = [
   ['admission', 'Поступление'],
+  ['directions', 'Обучение'],
   ['it-floor', 'IT-этаж'],
   ['campus', 'Кампус'],
   ['student', 'Студентам'],
-  ['teachers', 'Преподаватели']
+  ['teachers', 'Преподаватели'],
+  ['hackathons', 'Хакатоны']
 ]
 
 function initialTheme() {
@@ -24,12 +28,6 @@ function initialTheme() {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-const projects = [
-  ['Прогнозирование паводков', 'Студенты работали с данными и обучали модели для прогноза паводков и оползней.', 'https://mai.ru/press/news/detail.php?ID=168752'],
-  ['ТОП-ИТ', 'Программы по разработке ПО и машинному обучению с участием индустриальных партнёров.', 'https://institutes.mai.ru/computing/it-education/'],
-  ['Кафедра 806', 'Вычислительная математика и программирование. На странице кафедры есть контакты и состав преподавателей.', 'https://institutes.mai.ru/computing/806/']
-]
-
 export default function App() {
   const [theme, setTheme] = useState(initialTheme)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -39,6 +37,25 @@ export default function App() {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     try { localStorage.setItem('theme', theme) } catch {}
   }, [theme])
+
+  useEffect(() => {
+    let frame
+    function scrollToSection() {
+      cancelAnimationFrame(frame)
+      const id = window.location.hash.slice(1)
+      if (!id) return
+      frame = requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+      })
+    }
+
+    scrollToSection()
+    window.addEventListener('hashchange', scrollToSection)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', scrollToSection)
+    }
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -79,22 +96,14 @@ export default function App() {
       <main id="main">
         <Hero />
         <Admission />
+        <Directions />
         <Gallery />
         <Campus />
         <StudentGuide />
         <Teachers />
 
-        <section id="projects" className="chapter wrap">
-          <div className="section-heading">
-            <div><p className="overline">Учёба и проекты</p><h2>Чем занимаются в институте</h2></div>
-          </div>
-          <div className="project-list">
-            {projects.map(([title, description, href], index) => (
-              <a key={title} id={index === 1 ? 'partners' : index === 2 ? 'dept' : undefined} href={href} target="_blank" rel="noreferrer">
-                <h3>{title}</h3><p>{description}</p><Arrow external />
-              </a>
-            ))}
-          </div>
+        <Projects />
+        <section className="wrap daily-chapter" aria-label="Задача дня">
           <details className="daily-details" id="daily">
             <summary>Задача дня <Icon name="plus" /></summary>
             <Daily />
@@ -107,6 +116,7 @@ export default function App() {
           <div className="footer-main">
             <div><p className="overline">Московский авиационный институт</p><a className="footer-name" href="#top">Институт № 8<br />Компьютерные науки</a></div>
             <div className="footer-links">
+              <a href="#hackathons">Хакатоны и соревнования <Arrow /></a>
               <a href="https://institutes.mai.ru/computing/" target="_blank" rel="noreferrer">Официальная страница института <Arrow external /></a>
               <a href="https://t.me/itcmai" target="_blank" rel="noreferrer">Новости IT-центра в Telegram <Arrow external /></a>
               <a href="https://priem.mai.ru/" target="_blank" rel="noreferrer">Приёмная комиссия МАИ <Arrow external /></a>
