@@ -39,6 +39,7 @@ export default function StudentGuide() {
             </a>
           ))}
           <a className="source-line" href="https://mai.ru/prevent_measures/distant/" target="_blank" rel="noreferrer">Инструкции по доступу к сервисам <Arrow external /></a>
+          <a className="source-line" href="https://hr.mai.ru/email/" target="_blank" rel="noreferrer">Как активировать почту <Arrow external /></a>
         </div>
         <div className="contact-panel" id="contacts">
           <p className="overline">Учебные вопросы</p>

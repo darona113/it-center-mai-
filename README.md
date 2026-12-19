@@ -23,3 +23,14 @@ npm run dev
 - [Маёвский словарь](https://mai-sten.online/info/handbook/) использован для проверки университетских прозвищ.
 
 Для HTTPS-запроса к приёмной комиссии используется [сертификат НУЦ Минцифры](https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt). Он добавлен только к запросу скрипта к priem.mai.ru.
+
+### Иллюстрация кампуса
+
+Файл: `public/media/campus-illustration.webp`. Создан встроенным ImageGen по официальному плану МАИ.
+
+<details>
+<summary>Запрос для иллюстрации</summary>
+
+Create a wide horizontal isometric architectural vignette based on the attached official Moscow Aviation Institute map. Focus on the blue main-campus footprints in the upper half north of the diagonal Volokolamskoe highway, preserve the long left wing / top wings, internal courtyards and the L-shaped Main Academic Building near the center lower tip of the campus, with that specific L-shaped building highlighted in muted jade. Recompose as a small physical plaster architecture model against a pale bone drafting board with fine subtle grid, solar side lighting, off-white concrete, faint dark street paths, a few understated trees. Aesthetic of a well edited architecture school journal with generous surrounding margins. No text, no decorative UI, no legibility-dependent map artifacts. Camera angled directly above the model, and keep the layout recognizable. It's an editorial illustration paired with the official map, not used as a navigation map.
+
+</details>

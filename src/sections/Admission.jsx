@@ -67,7 +67,7 @@ export default function Admission() {
 
       <div className="admission-steps">
         <article><h3>Выбери направление</h3><p>Сравни учебные программы и посмотри, какие предметы и проекты будут на каждом треке.</p><a className="text-link" href="https://institutes.mai.ru/computing/" target="_blank" rel="noreferrer">Об институте <Arrow external /></a></article>
-        <article><h3>Подай документы</h3><p>Проверь сроки, выбери конкурсные группы и расставь приоритеты в заявлении.</p><a className="text-link" href="https://priem.mai.ru/base/apply/" target="_blank" rel="noreferrer">Инструкция МАИ <Arrow external /></a> <a className="text-link" href="https://lk.mai.ru/" target="_blank" rel="noreferrer">ЛК абитуриента <Arrow external /></a></article>
+        <article><h3>Подай документы</h3><p>Проверь сроки, выбери конкурсные группы и расставь приоритеты в заявлении.</p><a className="text-link" href="https://priem.mai.ru/base/apply/" target="_blank" rel="noreferrer">Инструкция МАИ <Arrow external /></a> <a className="text-link" href="https://priem.mai.ru/orders/deadlines/" target="_blank" rel="noreferrer">Сроки приёма <Arrow external /></a></article>
         <article><h3>Загляни в МАИ</h3><p>На дне открытых дверей можно задать вопросы о приёме и увидеть, где проходят занятия.</p><a className="text-link" href="https://priem.mai.ru/calendar/" target="_blank" rel="noreferrer">Календарь абитуриента <Arrow external /></a></article>
       </div>
     </section>

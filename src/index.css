@@ -206,6 +206,7 @@ svg { flex: none; vertical-align: middle; }
 .student-grid { display: grid; grid-template-columns: 1.12fr .88fr; align-items: start; gap: clamp(22px, 6vw, 74px); margin-top: 37px; }
 .services h3, .contact-panel h3 { font-size: clamp(1.45rem, 3vw, 2.05rem); letter-spacing: -.05em; }
 .services h3 { padding-bottom: 12px; }
+.services > .source-line { margin-inline-end: 15px; }
 .service-row { display: grid; grid-template-columns: 43px 1fr 22px; gap: 13px; padding-block: 19px; align-items: start; border-top: 1px solid var(--line); transition: color .2s; }
 .service-row:last-of-type { border-bottom: 1px solid var(--line); }
 .service-row:hover { color: var(--accent); }
