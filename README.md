@@ -1,18 +1,25 @@
-# IT-центр МАИ (Vite + React + Tailwind)
+# Институт № 8 «Компьютерные науки»
 
-## Запуск фронта
-```bash
-npm install
+Студенческий путеводитель на Vite и React.
+
+## Локальный запуск
+
+```sh
+npm ci
 npm run dev
 ```
-Открой: http://localhost:5173/
 
-## (Опционально) Запуск backend для Telegram-ленты
-```bash
-cd server
-npm install
-# Windows PowerShell:
-$env:TG_BOT_TOKEN="ВАШ_ТОКЕН"
-npm run dev
-```
-После этого лента на фронте начнёт загружаться с http://localhost:3001/api/telegram
+После запуска сайт доступен по адресу [http://localhost:5173/it-center-mai-/](http://localhost:5173/it-center-mai-/). Для проверки production-сборки используйте `npm run build` и `npm run preview`.
+
+## Проходные баллы
+
+`npm run sync:admission` читает две московские конкурсные группы из [каталога МАИ](https://priem.mai.ru/base/programs/). Скрипт обновляет `src/data/admission.json` после проверки обеих групп. Можно передать сохранённый файл каталога как аргумент для локальной проверки. GitHub Actions собирает сайт при изменениях в main и обновляет его из каталога по понедельникам. Если каталог недоступен во время планового запуска, предыдущая публикация сохраняется.
+
+## Материалы
+
+- [Фотографии IT-этажа](https://mai.ru/campus/locations/spaces/) и [фото коворкинга](https://mai.ru/press/news/detail.php?ID=168752) взяты из материалов МАИ. Анимированный обзор собран из этих фотографий.
+- [Портреты преподавателей](https://institutes.mai.ru/computing/it-education/) опубликованы Институтом № 8.
+- [Полный план кампуса](https://en.mai.ru/life/campus/) взят на сайте МАИ. Контуры 3D-модели перерисованы с него, высоты условные. Архитектурная иллюстрация сгенерирована отдельно по этой же схеме.
+- [Маёвский словарь](https://mai-sten.online/info/handbook/) использован для проверки университетских прозвищ.
+
+Для HTTPS-запроса к приёмной комиссии используется [сертификат НУЦ Минцифры](https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt). Он добавлен только к запросу скрипта к priem.mai.ru.

@@ -1,100 +1,74 @@
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { Arrow } from '../ui'
+import admission from '../data/admission.json'
 
-const rows = [
+const programBase = 'https://priem.mai.ru/base/programs/'
+
+const groups = [
   {
-    track: 'ПМИ',
     code: '01.03.02',
-    places: '125 / 50',
-    score: '275 / 220'
+    name: 'Прикладная математика и информатика',
+    programs: [
+      ['Информатика', 'informatika/'],
+      ['Программная инженерия систем машинного обучения (ТОП-ИТ)', 'programmnaya-inzheneriya-sistem-mashinnogo-obucheniya-/']
+    ]
   },
   {
-    track: 'ФИиТ',
     code: '02.03.02',
-    places: '100 / 85',
-    score: '269 / 200'
+    name: 'Фундаментальная информатика и информационные технологии',
+    programs: [
+      ['Информатика и компьютерные науки', 'informatika-i-kompyuternye-nauki/'],
+      ['Программирование и технология разработки программных систем (ТОП-ИТ)', 'programmirovanie-i-tekhnologiya-razrabotki-programmnykh-sistem/']
+    ]
   }
 ]
 
+const years = [...new Set(Object.values(admission.groups).flatMap(group => Object.keys(group.scores)))].sort().reverse()
+
 export default function Admission() {
+  const [year, setYear] = useState(years[0])
+
   return (
-    <section className="section">
-      <div className="container">
-        <div className="flex items-end justify-between gap-6 flex-wrap">
-          <div>
-            <p className="kicker">Абитуриентам</p>
-            <h2 className="h2">Поступление в Институт №8</h2>
-            <p className="lead max-w-2xl">
-              Быстрый ориентир по направлениям 806 кафедры. Цифры ниже — со страницы программ МАИ и могут
-              обновляться от года к году.
-            </p>
-          </div>
+    <section id="admission" className="chapter wrap">
+      <div className="section-heading">
+        <div><p className="overline">Абитуриентам</p><h2>Как поступить</h2></div>
+        <a className="text-link" href={admission.source} target="_blank" rel="noreferrer">Каталог программ МАИ <Arrow external /></a>
+      </div>
+      <p className="section-intro">Две конкурсные группы. В обеих нужны профильная математика, русский язык и информатика или физика на выбор.</p>
 
-          <a
-            className="btn btn-primary"
-            href="https://priem.mai.ru/base/programs/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Официальные данные →
-          </a>
+      <div id="directions" className="score-tools">
+        <h3>Проходные баллы</h3>
+        <div className="segment" role="group" aria-label="Год приёма">
+          {years.map(value => <button type="button" key={value} aria-pressed={year === value} onClick={() => setYear(value)}>{value}</button>)}
         </div>
+      </div>
 
-        <motion.div
-          className="mt-10 card overflow-hidden"
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="p-6 md:p-8">
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <div className="text-lg font-semibold tracking-tight">Баллы и места (ориентир)</div>
-                <p className="mt-2 text-sm text-white/70">
-                  Формат: <b>места</b> (бюджет / контракт) и <b>баллы</b> (ориентир бюджет / контракт).
-                </p>
-              </div>
-              <div className="text-sm text-white/70">
-                Типичный набор ЕГЭ для CS‑направлений: профильная математика + информатика/физика + русский.
-              </div>
-            </div>
+      <div className="admission-grid" aria-live="polite">
+        {groups.map(group => {
+          const data = admission.groups[group.code]
+          const [budget, paid] = data.scores[year] ?? []
+          return (
+            <article className="program" key={group.code}>
+              <span className="program-code-label">{group.code}</span>
+              <h3>{group.name}</h3>
+              <dl className="score-grid" key={year}>
+                <div><dt>Бюджет</dt><dd>{budget ?? '—'}</dd></div>
+                <div><dt>Платное</dt><dd>{paid ?? '—'}</dd></div>
+              </dl>
+              {year === admission.seatsYear && <p className="seat-note">Места в {year} году · {data.seats[0] ?? '—'} бюджетных / {data.seats[1] ?? '—'} платных</p>}
+              <ul className="program-links">
+                {group.programs.map(([label, path]) => <li key={path}><a href={programBase + path} target="_blank" rel="noreferrer">{label} <Arrow external /></a></li>)}
+              </ul>
+            </article>
+          )
+        })}
+      </div>
+      <p className="fine-print">Баллы показывают итоги выбранного года. Сроки и условия нового набора публикует приёмная комиссия.</p>
 
-            <div className="mt-6 grid lg:grid-cols-2 gap-4">
-              {rows.map((r) => (
-                <a
-                  key={r.track}
-                  className="card card-hover"
-                  href="https://priem.mai.ru/base/programs/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="pill">{r.track}</span>
-                        <span className="text-sm text-white/60">{r.code}</span>
-                      </div>
-                      <div className="mt-3 text-2xl font-semibold tracking-tight">{r.places}</div>
-                      <div className="text-sm text-white/70">места (бюджет / контракт)</div>
-                    </div>
-                    <span className="pill">↗</span>
-                  </div>
-
-                  <div className="mt-5">
-                    <div className="text-sm text-white/60">ориентир баллов</div>
-                    <div className="mt-1 text-lg font-semibold">{r.score}</div>
-                    <div className="text-xs text-white/50 mt-1">(бюджет / контракт)</div>
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            <p className="mt-4 text-xs text-white/50">
-              Важно: конкурсная ситуация меняется ежегодно. Всегда сверяйся с официальным сайтом приёмной
-              комиссии.
-            </p>
-          </div>
-        </motion.div>
+      <div className="admission-steps">
+        <article><h3>Выбери направление</h3><p>Сравни учебные программы и посмотри, какие предметы и проекты будут на каждом треке.</p><a className="text-link" href="https://institutes.mai.ru/computing/" target="_blank" rel="noreferrer">Об институте <Arrow external /></a></article>
+        <article><h3>Подай документы</h3><p>Проверь сроки, выбери конкурсные группы и расставь приоритеты в заявлении.</p><a className="text-link" href="https://priem.mai.ru/base/apply/" target="_blank" rel="noreferrer">Инструкция МАИ <Arrow external /></a> <a className="text-link" href="https://lk.mai.ru/" target="_blank" rel="noreferrer">ЛК абитуриента <Arrow external /></a></article>
+        <article><h3>Загляни в МАИ</h3><p>На дне открытых дверей можно задать вопросы о приёме и увидеть, где проходят занятия.</p><a className="text-link" href="https://priem.mai.ru/calendar/" target="_blank" rel="noreferrer">Календарь абитуриента <Arrow external /></a></article>
       </div>
     </section>
   )

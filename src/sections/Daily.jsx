@@ -1,165 +1,55 @@
-import { useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
-
-// Фича ради которой можно заходить ежедневно: мб задача дня +серия
-
-
-function getDayKey() {
-  const d = new Date()
-  const yyyy = d.getFullYear()
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  return `${yyyy}-${mm}-${dd}`
-}
+import { useMemo, useState } from 'react'
 
 const bank = [
-  {
-    id: 'fib',
-    title: 'Алгоритмы: Фибоначчи',
-    prompt:
-      'Сколько будет F(10), если F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)?',
-    answer: '55',
-    hint: 'Попробуй выписать первые значения до 10.'
-  },
-  {
-    id: 'bigO',
-    title: 'Сложность: бинарный поиск',
-    prompt: 'Какой асимптотике соответствует бинарный поиск?',
-    answer: 'O(log n)',
-    hint: 'Каждый шаг делит диапазон пополам.'
-  },
-  {
-    id: 'prob',
-    title: 'Вероятность: честная монета',
-    prompt:
-      'Монету подбросили 3 раза. Какова вероятность ровно двух орлов?',
-    answer: '3/8',
-    hint: 'Сочетания C(3,2) / 2^3.'
-  },
-  {
-    id: 'lin',
-    title: 'Линал: ранг',
-    prompt:
-      'Матрица 2×2 имеет две линейно независимые строки. Какой её ранг?',
-    answer: '2',
-    hint: 'Ранг — число линейно независимых строк/столбцов.'
-  }
+  { title: 'Алгоритмы: Фибоначчи', prompt: 'Сколько будет F(10), если F(0) = 0, F(1) = 1, F(n) = F(n−1) + F(n−2)?', answer: '55', hint: 'Выпиши первые значения до F(10).' },
+  { title: 'Сложность: бинарный поиск', prompt: 'Какая асимптотика у бинарного поиска?', answer: 'O(log n)', hint: 'Каждый шаг делит диапазон пополам.' },
+  { title: 'Вероятность: честная монета', prompt: 'Монету подбросили 3 раза. Какова вероятность ровно двух орлов?', answer: '3/8', hint: 'Посчитай число способов выбрать два броска из трёх.' },
+  { title: 'Линейная алгебра: ранг', prompt: 'У матрицы 2×2 две линейно независимые строки. Какой у неё ранг?', answer: '2', hint: 'Ранг — число линейно независимых строк.' }
 ]
 
-function pickQuestion(dayKey) {
-  // хеш -> индекст? либо поменять потом?
-  let h = 0
-  for (let i = 0; i < dayKey.length; i++) h = (h * 31 + dayKey.charCodeAt(i)) >>> 0
-  return bank[h % bank.length]
+function readProgress() {
+  try { return JSON.parse(localStorage.getItem('daily_streak')) ?? {} } catch { return {} }
 }
 
+const normalize = value => value.toLowerCase().replace(/\s+/g, '')
+
 export default function Daily() {
-  const dayKey = useMemo(() => getDayKey(), [])
-  const q = useMemo(() => pickQuestion(dayKey), [dayKey])
+  const day = useMemo(() => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date()), [])
+  const question = useMemo(() => {
+    const index = [...day].reduce((hash, character) => (hash * 31 + character.charCodeAt(0)) >>> 0, 0)
+    return bank[index % bank.length]
+  }, [day])
 
   const [value, setValue] = useState('')
-  const [status, setStatus] = useState('idle') // idle | ok | bad
-  const [streak, setStreak] = useState(0)
+  const [hint, setHint] = useState(false)
+  const [progress, setProgress] = useState(readProgress)
+  const [feedback, setFeedback] = useState('')
 
-  useEffect(() => {
-    const raw = localStorage.getItem('daily_streak')
-    const parsed = raw ? JSON.parse(raw) : null
-    if (parsed && typeof parsed.streak === 'number') setStreak(parsed.streak)
-  }, [])
-
-  const submit = () => {
-    const norm = value.trim().replace(/\s+/g, '')
-    const ans = q.answer.trim().replace(/\s+/g, '')
-
-    if (!norm) return
-
-    if (norm.toLowerCase() === ans.toLowerCase()) {
-      setStatus('ok')
-      // обновим серию
-      const raw = localStorage.getItem('daily_streak')
-      const parsed = raw ? JSON.parse(raw) : { streak: 0, last: null }
-      if (parsed.last !== dayKey) {
-        const next = { streak: (parsed.streak || 0) + 1, last: dayKey }
-        localStorage.setItem('daily_streak', JSON.stringify(next))
-        setStreak(next.streak)
-      }
-    } else {
-      setStatus('bad')
+  function submit(event) {
+    event.preventDefault()
+    if (!normalize(value)) return
+    if (normalize(value) !== normalize(question.answer)) {
+      setFeedback('Пока не сходится. Попробуй подсказку.')
+      return
     }
+    setFeedback('Верно!')
+    if (progress.last === day) return
+    const next = { streak: (Number(progress.streak) || 0) + 1, last: day }
+    setProgress(next)
+    try { localStorage.setItem('daily_streak', JSON.stringify(next)) } catch {}
   }
 
   return (
-    <section className="section">
-      <div className="container">
-        <div className="flex items-end justify-between gap-6 flex-wrap">
-          <div>
-            <p className="kicker">Ежедневно</p>
-            <h2 className="h2">Задача дня</h2>
-            <p className="lead max-w-2xl">
-              Мини‑вызов на 30–60 секунд: алгоритмы, математика, логика. Решай, собирай серию и прокачивай мозг.
-            </p>
-          </div>
-
-          <div className="card px-4 py-3 flex items-center gap-3">
-            <div className="text-sm text-white/60">Серия</div>
-            <div className="text-lg font-semibold">🔥 {streak}</div>
-          </div>
-        </div>
-
-        <motion.div
-          className="mt-10 card overflow-hidden"
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="p-6 md:p-8">
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div>
-                <div className="text-sm text-white/60">{dayKey}</div>
-                <div className="mt-2 text-2xl font-semibold tracking-tight">{q.title}</div>
-              </div>
-              <span className="pill">IT‑центр МАИ</span>
-            </div>
-
-            <p className="mt-4 text-white/80 leading-relaxed">{q.prompt}</p>
-
-            <div className="mt-6 flex gap-3 flex-wrap items-center">
-              <input
-                value={value}
-                onChange={(e) => {
-                  setValue(e.target.value)
-                  setStatus('idle')
-                }}
-                onKeyDown={(e) => e.key === 'Enter' && submit()}
-                className="w-full md:w-[320px] px-4 py-3 rounded-2xl bg-white/5 border border-white/10 outline-none focus:border-emerald-400/50"
-                placeholder="Твой ответ…"
-              />
-              <button onClick={submit} className="btn btn-primary">
-                Проверить
-              </button>
-              <button
-                onClick={() => alert(q.hint)}
-                className="btn btn-ghost"
-                type="button"
-              >
-                Подсказка
-              </button>
-            </div>
-
-            {status === 'ok' && (
-              <div className="mt-5 text-emerald-300">
-                ✅ Верно! Серия обновлена (если ты ещё не решала сегодня).
-              </div>
-            )}
-            {status === 'bad' && (
-              <div className="mt-5 text-red-300">
-                ❌ Пока не совпало. Попробуй ещё раз или нажми «Подсказка».
-              </div>
-            )}
-          </div>
-        </motion.div>
-      </div>
-    </section>
+    <div className="daily-game">
+      <h3>{question.title}</h3>
+      <p>{question.prompt}</p>
+      <form onSubmit={submit}>
+        <input aria-label="Твой ответ" placeholder="Твой ответ" value={value} onChange={event => { setValue(event.target.value); setFeedback('') }} />
+        <button className="button button-primary" type="submit">Проверить</button>
+        <button className="hint-button" type="button" aria-expanded={hint} onClick={() => setHint(!hint)}>Подсказка</button>
+      </form>
+      {hint && <p>{question.hint}</p>}
+      <p aria-live="polite">{feedback} Решено задач: {progress.streak ?? 0}.</p>
+    </div>
   )
 }

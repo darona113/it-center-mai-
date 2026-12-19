@@ -1,128 +1,120 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Hero from './sections/Hero'
-import About from './sections/About'
-import Directions from './sections/Directions'
 import Admission from './sections/Admission'
-import TelegramFeed from './sections/TelegramFeed'
-import Department from './sections/Department'
-import Projects from './sections/Projects'
-import Partners from './sections/Partners'
+import Gallery from './sections/Gallery'
+import Campus from './sections/Campus'
+import StudentGuide from './sections/StudentGuide'
 import Teachers from './sections/Teachers'
 import Daily from './sections/Daily'
-import Facts from './sections/Facts'
-import Footer from './sections/Footer'
+import { Arrow, Icon, InstituteMark } from './ui'
+
+const navigation = [
+  ['admission', 'Поступление'],
+  ['it-floor', 'IT-этаж'],
+  ['campus', 'Кампус'],
+  ['student', 'Студентам'],
+  ['teachers', 'Преподаватели']
+]
+
+function initialTheme() {
+  try {
+    const saved = localStorage.getItem('theme')
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {}
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+const projects = [
+  ['Прогнозирование паводков', 'Студенты работали с данными и обучали модели для прогноза паводков и оползней.', 'https://mai.ru/press/news/detail.php?ID=168752'],
+  ['ТОП-ИТ', 'Программы по разработке ПО и машинному обучению с участием индустриальных партнёров.', 'https://institutes.mai.ru/computing/it-education/'],
+  ['Кафедра 806', 'Вычислительная математика и программирование. На странице кафедры есть контакты и состав преподавателей.', 'https://institutes.mai.ru/computing/806/']
+]
 
 export default function App() {
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem('theme') || 'dark'
-  )
+  const [theme, setTheme] = useState(initialTheme)
   const [menuOpen, setMenuOpen] = useState(false)
 
-  const nav = useMemo(
-    () => [
-      { id: 'about', label: 'О центре' },
-      { id: 'directions', label: 'Направления' },
-      { id: 'admission', label: 'Поступление' },
-      { id: 'daily', label: 'Задача дня' },
-      { id: 'projects', label: 'Проекты' },
-      { id: 'partners', label: 'Партнёры' },
-      { id: 'teachers', label: 'Преподаватели' },
-      { id: 'news', label: 'Новости' },
-      { id: 'dept', label: 'Кафедра 806' }
-    ],
-    []
-  )
-
   useEffect(() => {
+    document.documentElement.dataset.theme = theme
     document.documentElement.classList.toggle('dark', theme === 'dark')
-    localStorage.setItem('theme', theme)
+    try { localStorage.setItem('theme', theme) } catch {}
   }, [theme])
 
   useEffect(() => {
-    const elements = document.querySelectorAll('[data-reveal]')
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('reveal--in')
-          }
-        })
-      },
-      { threshold: 0.2 }
-    )
-
-    elements.forEach(el => observer.observe(el))
-
-    return () => observer.disconnect()
-  }, [])
+    if (!menuOpen) return
+    function closeOnEscape(event) {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      document.getElementById('menu-toggle')?.focus()
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
 
   return (
-    <div className="bg-deep dark:bg-black text-white overflow-x-hidden transition-colors duration-500">
-      <header className="fixed top-0 left-0 w-full z-50 backdrop-blur bg-black/40 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <a href="#top" className="font-semibold tracking-tight hover:opacity-90">IT-центр МАИ</a>
-
-          <nav className="hidden lg:flex items-center gap-5 text-sm text-white/80">
-            {nav.map(item => (
-              <a key={item.id} href={`#${item.id}`} className="hover:text-white transition">
-                {item.label}
-              </a>
+    <>
+      <a className="skip-link" href="#main">К содержанию</a>
+      <header className="site-header">
+        <div className="wrap header-inner">
+          <a className="brand" href="#top" onClick={() => setMenuOpen(false)} aria-label="На главную — Институт № 8 МАИ">
+            <InstituteMark />
+            <span><strong>МАИ / 08</strong><small>Компьютерные науки</small></span>
+          </a>
+          <nav id="site-nav" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Основное меню">
+            {navigation.map(([id, label]) => (
+              <a key={id} href={'#' + id} onClick={() => setMenuOpen(false)}>{label}</a>
             ))}
           </nav>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 transition"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? '🌙' : '☀️'}
+          <div className="header-actions">
+            <button className="icon-button" type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'} title="Сменить тему">
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
             </button>
-
-            <button
-              onClick={() => setMenuOpen(v => !v)}
-              className="lg:hidden px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 transition"
-              aria-label="Menu"
-            >
-              {menuOpen ? '✕' : '≡'}
+            <button id="menu-toggle" type="button" className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="site-nav" aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}>
+              <Icon name={menuOpen ? 'close' : 'menu'} />
             </button>
           </div>
         </div>
-
-        {menuOpen && (
-          <div className="lg:hidden border-t border-white/10 bg-black/60">
-            <div className="max-w-7xl mx-auto px-6 py-4 grid grid-cols-2 gap-3 text-sm">
-              {nav.map(item => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 transition"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
       </header>
 
-      <main id="top" className="pt-20">
+      <main id="main">
         <Hero />
+        <Admission />
+        <Gallery />
+        <Campus />
+        <StudentGuide />
+        <Teachers />
 
-        <section id="about" data-reveal className="reveal"><About /></section>
-        <section id="directions" data-reveal className="reveal"><Directions /></section>
-        <section id="admission" data-reveal className="reveal"><Admission /></section>
-        <section id="daily" data-reveal className="reveal"><Daily /></section>
-        <section id="projects" data-reveal className="reveal"><Projects /></section>
-        <section id="partners" data-reveal className="reveal"><Partners /></section>
-        <section id="teachers" data-reveal className="reveal"><Teachers /></section>
-        <section id="news" data-reveal className="reveal"><TelegramFeed /></section>
-        <section id="dept" data-reveal className="reveal"><Facts /></section>
-        <section data-reveal className="reveal"><Department /></section>
+        <section id="projects" className="chapter wrap">
+          <div className="section-heading">
+            <div><p className="overline">Учёба и проекты</p><h2>Чем занимаются в институте</h2></div>
+          </div>
+          <div className="project-list">
+            {projects.map(([title, description, href], index) => (
+              <a key={title} id={index === 1 ? 'partners' : index === 2 ? 'dept' : undefined} href={href} target="_blank" rel="noreferrer">
+                <h3>{title}</h3><p>{description}</p><Arrow external />
+              </a>
+            ))}
+          </div>
+          <details className="daily-details" id="daily">
+            <summary>Задача дня <Icon name="plus" /></summary>
+            <Daily />
+          </details>
+        </section>
       </main>
 
-      <Footer />
-    </div>
+      <footer className="site-footer" id="news">
+        <div className="wrap">
+          <div className="footer-main">
+            <div><p className="overline">Московский авиационный институт</p><a className="footer-name" href="#top">Институт № 8<br />Компьютерные науки</a></div>
+            <div className="footer-links">
+              <a href="https://institutes.mai.ru/computing/" target="_blank" rel="noreferrer">Официальная страница института <Arrow external /></a>
+              <a href="https://t.me/itcmai" target="_blank" rel="noreferrer">Новости IT-центра в Telegram <Arrow external /></a>
+              <a href="https://priem.mai.ru/" target="_blank" rel="noreferrer">Приёмная комиссия МАИ <Arrow external /></a>
+            </div>
+          </div>
+          <div className="footer-bottom"><span>Студенческий путеводитель</span><a href="#top">Наверх ↑</a></div>
+        </div>
+      </footer>
+    </>
   )
 }
