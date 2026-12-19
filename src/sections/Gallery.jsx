@@ -40,7 +40,7 @@ export default function Gallery() {
           {photos.map((item, index) => (
             <button key={item.file} type="button" className="photo-tile" onClick={() => { setSelected(index); dialog.current.showModal() }} aria-label={'Открыть фото ' + (index + 1) + ': ' + item.caption}>
               <img src={media(item.file)} alt={item.alt} loading="lazy" width="1200" height="800" />
-              <span className="photo-caption">{item.caption}<Icon name="external" size={18} /></span>
+              <span className="photo-caption"><span>{item.caption}</span><Icon name="external" size={18} /></span>
             </button>
           ))}
         </div>
